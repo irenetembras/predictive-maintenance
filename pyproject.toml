@@ -16,6 +16,7 @@ classifiers = [
     
 ]
 dependencies = [
+    "dvc[s3]>=3.67.1",
     "ipython",
     "jupyterlab",
     "loguru",
@@ -30,6 +31,7 @@ dependencies = [
     "scikit-learn",
     "tqdm",
     "typer",
+    "ucimlrepo>=0.0.7",
 ]
 requires-python = "~=3.11.0"
 

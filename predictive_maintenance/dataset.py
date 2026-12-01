@@ -1,29 +1,33 @@
+
 from pathlib import Path
 
-from loguru import logger
-from tqdm import tqdm
-import typer
-
-from predictive_maintenance.config import PROCESSED_DATA_DIR, RAW_DATA_DIR
-
-app = typer.Typer()
+from ucimlrepo import fetch_ucirepo
 
 
-@app.command()
-def main(
-    # ---- REPLACE DEFAULT PATHS AS APPROPRIATE ----
-    input_path: Path = RAW_DATA_DIR / "dataset.csv",
-    output_path: Path = PROCESSED_DATA_DIR / "dataset.csv",
-    # ----------------------------------------------
-):
-    # ---- REPLACE THIS WITH YOUR OWN CODE ----
-    logger.info("Processing dataset...")
-    for i in tqdm(range(10), total=10):
-        if i == 5:
-            logger.info("Something happened for iteration 5.")
-    logger.success("Processing dataset complete.")
-    # -----------------------------------------
+def main():
+    # Download the dataset from UCI
+    dataset = fetch_ucirepo(id=601)
+    df = dataset.data.original
+
+    # Create the output directory
+    output_path = Path("data/raw/ai4i2020.csv")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Save the original dataset
+    df.to_csv(output_path, index=False)
+
+    # Display dataset information
+    print("Dataset downloaded successfully")
+    print("Dataset shape:", df.shape)
+    print("\nFirst five rows:")
+    print(df.head())
+    print("\nColumns:")
+    print(df.columns.tolist())
+    print("\nMissing values:")
+    print(df.isnull().sum())
+    print("\nClass distribution:")
+    print(df["Machine failure"].value_counts())
 
 
 if __name__ == "__main__":
-    app()
+    main()
