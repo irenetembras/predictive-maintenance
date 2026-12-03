@@ -1,0 +1,33 @@
+
+stages:
+  prepare:
+    cmd: uv run python predictive_maintenance/features.py
+    deps:
+      - predictive_maintenance/features.py
+      - data/raw/ai4i2020.csv
+      - uv.lock
+    outs:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+
+  train:
+    cmd: uv run python predictive_maintenance/modeling/train.py
+    deps:
+      - predictive_maintenance/modeling/train.py
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - uv.lock
+    outs:
+      - models/random_forest.joblib
+
+  evaluate:
+    cmd: uv run python predictive_maintenance/modeling/evaluate.py
+    deps:
+      - predictive_maintenance/modeling/evaluate.py
+      - models/random_forest.joblib
+      - data/processed/test.csv
+      - uv.lock
+    metrics:
+      - reports/test_metrics.json:
+          cache: false

@@ -21,6 +21,7 @@ dependencies = [
     "jupyterlab",
     "loguru",
     "matplotlib",
+    "mlflow>=3.18.0",
     "notebook",
     "numpy",
     "pandas",
