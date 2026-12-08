@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -45,18 +44,10 @@ def main():
     # Calculate test metrics
     metrics = {
         "accuracy": accuracy_score(y_test, y_pred),
-        "balanced_accuracy": balanced_accuracy_score(
-            y_test, y_pred
-        ),
-        "precision": precision_score(
-            y_test, y_pred, zero_division=0
-        ),
-        "recall": recall_score(
-            y_test, y_pred, zero_division=0
-        ),
-        "f1_score": f1_score(
-            y_test, y_pred, zero_division=0
-        ),
+        "balanced_accuracy": balanced_accuracy_score(y_test, y_pred),
+        "precision": precision_score(y_test, y_pred, zero_division=0),
+        "recall": recall_score(y_test, y_pred, zero_division=0),
+        "f1_score": f1_score(y_test, y_pred, zero_division=0),
     }
 
     print("\n--- Final Test Results ---")
@@ -64,9 +55,7 @@ def main():
     for name, value in metrics.items():
         print(f"{name}: {value:.4f}")
 
-    matrix = confusion_matrix(
-        y_test, y_pred, labels=[0, 1]
-    )
+    matrix = confusion_matrix(y_test, y_pred, labels=[0, 1])
 
     print("\nConfusion matrix:")
     print(matrix)
@@ -74,9 +63,7 @@ def main():
     metrics["confusion_matrix"] = matrix.tolist()
 
     # Save the evaluation report
-    REPORT_PATH.parent.mkdir(
-        parents=True, exist_ok=True
-    )
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     with REPORT_PATH.open("w", encoding="utf-8") as file:
         json.dump(metrics, file, indent=4)
