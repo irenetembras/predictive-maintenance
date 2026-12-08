@@ -193,3 +193,6 @@ cython_debug/
 /mlruns/
 /mlartifacts/
 /mlflow.db*
+
+# Generated Great Expectations Data Docs
+/reports/data_quality/

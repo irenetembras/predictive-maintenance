@@ -9,12 +9,12 @@ stages:
       size: 523890
     - path: predictive_maintenance/features.py
       hash: md5
-      md5: 4a3433c8cc542fb208036f9d4b32e5e0
-      size: 1822
+      md5: c04593e1e73089b11b8980bc211f2a67
+      size: 2026
     - path: uv.lock
       hash: md5
-      md5: 986d3346fb40104ce92b96b93fc05509
-      size: 361317
+      md5: e4e5b817404216cbb45ed0a3b80f72d2
+      size: 364218
     outs:
     - path: data/processed/test.csv
       hash: md5
@@ -41,12 +41,16 @@ stages:
       size: 45835
     - path: predictive_maintenance/modeling/train.py
       hash: md5
-      md5: 59e29a629bb86416121b688358bddd3f
-      size: 5961
+      md5: 4a92ab0a0a9cdabd20465fb82658a408
+      size: 5539
+    - path: reports/data_validation.json
+      hash: md5
+      md5: de8bf506f75da80b29be82546601fac8
+      size: 123
     - path: uv.lock
       hash: md5
-      md5: 986d3346fb40104ce92b96b93fc05509
-      size: 361317
+      md5: e4e5b817404216cbb45ed0a3b80f72d2
+      size: 364218
     outs:
     - path: models/random_forest.joblib
       hash: md5
@@ -65,14 +69,46 @@ stages:
       size: 5550946
     - path: predictive_maintenance/modeling/evaluate.py
       hash: md5
-      md5: f1e301c88c6b5398a72e2a9526a3fa3c
-      size: 2150
+      md5: ecfecf8ebe938c3b979c3d4e8135a60a
+      size: 2020
     - path: uv.lock
       hash: md5
-      md5: 986d3346fb40104ce92b96b93fc05509
-      size: 361317
+      md5: e4e5b817404216cbb45ed0a3b80f72d2
+      size: 364218
     outs:
     - path: reports/test_metrics.json
       hash: md5
       md5: f3293e590ff4008dbf5091339fb05204
       size: 330
+  validate:
+    cmd: uv run python predictive_maintenance/validate_data.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 3aaa96cec87f00243684bc3415d739c1
+      size: 45841
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 41acef45a636f3b7601e930ff4eef9e0
+      size: 213469
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 2319aa93a0bfdb6b294dfaa78855ce60
+      size: 45835
+    - path: predictive_maintenance/features.py
+      hash: md5
+      md5: c04593e1e73089b11b8980bc211f2a67
+      size: 2026
+    - path: predictive_maintenance/validate_data.py
+      hash: md5
+      md5: f5abdd58a6d2c9502c4956ffd8bc73cb
+      size: 5399
+    - path: uv.lock
+      hash: md5
+      md5: e4e5b817404216cbb45ed0a3b80f72d2
+      size: 364218
+    outs:
+    - path: reports/data_validation.json
+      hash: md5
+      md5: de8bf506f75da80b29be82546601fac8
+      size: 123
