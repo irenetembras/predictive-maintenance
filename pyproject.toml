@@ -17,6 +17,7 @@ classifiers = [
 ]
 dependencies = [
     "dvc[gdrive,s3]>=3.67.1",
+    "great-expectations==1.24.1",
     "ipython",
     "jupyterlab",
     "loguru",
@@ -40,7 +41,7 @@ requires-python = "~=3.11.0"
 [tool.ruff]
 line-length = 99
 src = ["predictive_maintenance"]
-include = ["pyproject.toml", "predictive_maintenance/**/*.py"]
+include = ["pyproject.toml", "predictive_maintenance/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
 extend-select = ["I"]  # Add import sorting

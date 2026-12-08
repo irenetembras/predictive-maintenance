@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -6,7 +5,6 @@ import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -20,7 +18,6 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
-
 
 PROCESSED_DATA_DIR = Path("data/processed")
 MODELS_DIR = Path("models")
@@ -36,23 +33,13 @@ def evaluate_model(model, X_val, y_val):
 
     metrics = {
         "accuracy": accuracy_score(y_val, y_pred),
-        "balanced_accuracy": balanced_accuracy_score(
-            y_val, y_pred
-        ),
-        "precision": precision_score(
-            y_val, y_pred, zero_division=0
-        ),
-        "recall": recall_score(
-            y_val, y_pred, zero_division=0
-        ),
-        "f1_score": f1_score(
-            y_val, y_pred, zero_division=0
-        ),
+        "balanced_accuracy": balanced_accuracy_score(y_val, y_pred),
+        "precision": precision_score(y_val, y_pred, zero_division=0),
+        "recall": recall_score(y_val, y_pred, zero_division=0),
+        "f1_score": f1_score(y_val, y_pred, zero_division=0),
     }
 
-    matrix = confusion_matrix(
-        y_val, y_pred, labels=[0, 1]
-    )
+    matrix = confusion_matrix(y_val, y_pred, labels=[0, 1])
 
     for name, value in metrics.items():
         print(f"{name}: {value:.4f}")
@@ -117,12 +104,8 @@ def main():
     mlflow.set_experiment("predictive-maintenance")
 
     # Load datasets
-    train = pd.read_csv(
-        PROCESSED_DATA_DIR / "train.csv"
-    )
-    val = pd.read_csv(
-        PROCESSED_DATA_DIR / "val.csv"
-    )
+    train = pd.read_csv(PROCESSED_DATA_DIR / "train.csv")
+    val = pd.read_csv(PROCESSED_DATA_DIR / "val.csv")
 
     X_train = train.drop(columns=[TARGET])
     y_train = train[TARGET]
@@ -131,38 +114,23 @@ def main():
     y_val = val[TARGET]
 
     # Dataset metadata for experiment tracking
-    train_dataset = mlflow.data.from_pandas(
-        train, name="training", targets=TARGET
-    )
+    train_dataset = mlflow.data.from_pandas(train, name="training", targets=TARGET)
 
-    val_dataset = mlflow.data.from_pandas(
-        val, name="validation", targets=TARGET
-    )
+    val_dataset = mlflow.data.from_pandas(val, name="validation", targets=TARGET)
 
     # Baseline experiment
     with mlflow.start_run(run_name="Dummy Classifier"):
-
         print("\n--- Dummy Classifier ---")
 
-        baseline = DummyClassifier(
-            strategy="most_frequent"
-        )
+        baseline = DummyClassifier(strategy="most_frequent")
 
         baseline.fit(X_train, y_train)
 
-        mlflow.log_param(
-            "model_type", "DummyClassifier"
-        )
-        mlflow.log_param(
-            "strategy", "most_frequent"
-        )
+        mlflow.log_param("model_type", "DummyClassifier")
+        mlflow.log_param("strategy", "most_frequent")
 
-        mlflow.log_input(
-            train_dataset, context="training"
-        )
-        mlflow.log_input(
-            val_dataset, context="validation"
-        )
+        mlflow.log_input(train_dataset, context="training")
+        mlflow.log_input(val_dataset, context="validation")
 
         evaluate_model(baseline, X_val, y_val)
 
@@ -179,39 +147,29 @@ def main():
     best_run = None
 
     for n_estimators, class_weight in configurations:
-
-        run_name = (
-            f"RF_{n_estimators}_{class_weight}"
-        )
+        run_name = f"RF_{n_estimators}_{class_weight}"
 
         with mlflow.start_run(run_name=run_name):
-
             print(f"\n--- {run_name} ---")
 
-            model = build_model(
-                n_estimators, class_weight
+            model = build_model(n_estimators, class_weight)
+
+            mlflow.log_params(
+                {
+                    "model_type": "RandomForestClassifier",
+                    "n_estimators": n_estimators,
+                    "class_weight": str(class_weight),
+                    "random_state": RANDOM_STATE,
+                    "n_jobs": 2,
+                }
             )
 
-            mlflow.log_params({
-                "model_type": "RandomForestClassifier",
-                "n_estimators": n_estimators,
-                "class_weight": str(class_weight),
-                "random_state": RANDOM_STATE,
-                "n_jobs": 2,
-            })
-
-            mlflow.log_input(
-                train_dataset, context="training"
-            )
-            mlflow.log_input(
-                val_dataset, context="validation"
-            )
+            mlflow.log_input(train_dataset, context="training")
+            mlflow.log_input(val_dataset, context="validation")
 
             model.fit(X_train, y_train)
 
-            metrics = evaluate_model(
-                model, X_val, y_val
-            )
+            metrics = evaluate_model(model, X_val, y_val)
 
             mlflow.sklearn.log_model(
                 model,
@@ -226,9 +184,7 @@ def main():
                 best_run = run_name
 
     # Save the best model
-    MODELS_DIR.mkdir(
-        parents=True, exist_ok=True
-    )
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     joblib.dump(
         best_model,
