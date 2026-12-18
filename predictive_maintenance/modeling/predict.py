@@ -1,30 +1,54 @@
-from pathlib import Path
+from functools import lru_cache
 
-from loguru import logger
-from tqdm import tqdm
-import typer
+import joblib
+import pandas as pd
 
-from predictive_maintenance.config import MODELS_DIR, PROCESSED_DATA_DIR
+from predictive_maintenance.config import MODELS_DIR
+from predictive_maintenance.features import FEATURES
 
-app = typer.Typer()
-
-
-@app.command()
-def main(
-    # ---- REPLACE DEFAULT PATHS AS APPROPRIATE ----
-    features_path: Path = PROCESSED_DATA_DIR / "test_features.csv",
-    model_path: Path = MODELS_DIR / "model.pkl",
-    predictions_path: Path = PROCESSED_DATA_DIR / "test_predictions.csv",
-    # -----------------------------------------
-):
-    # ---- REPLACE THIS WITH YOUR OWN CODE ----
-    logger.info("Performing inference for model...")
-    for i in tqdm(range(10), total=10):
-        if i == 5:
-            logger.info("Something happened for iteration 5.")
-    logger.success("Inference complete.")
-    # -----------------------------------------
+MODEL_PATH = MODELS_DIR / "random_forest.joblib"
 
 
-if __name__ == "__main__":
-    app()
+@lru_cache(maxsize=1)
+def load_model():
+    """Load and cache the trained Random Forest model."""
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
+
+    return joblib.load(MODEL_PATH)
+
+
+def predict_failure(
+    machine_type: str,
+    air_temperature: float,
+    process_temperature: float,
+    rotational_speed: int,
+    torque: float,
+    tool_wear: int,
+) -> dict:
+    """Predict machine failure from operating conditions."""
+
+    model = load_model()
+
+    sample = pd.DataFrame(
+        [
+            {
+                "Type": machine_type,
+                "Air temperature": air_temperature,
+                "Process temperature": process_temperature,
+                "Rotational speed": rotational_speed,
+                "Torque": torque,
+                "Tool wear": tool_wear,
+            }
+        ],
+        columns=FEATURES,
+    )
+
+    prediction = int(model.predict(sample)[0])
+    probability = float(model.predict_proba(sample)[0, 1])
+
+    return {
+        "prediction": prediction,
+        "failure_probability": probability,
+        "label": "Failure" if prediction == 1 else "No failure",
+    }
