@@ -63,6 +63,7 @@ def test_build_model():
     assert classifier.random_state == 42
 
 
+@pytest.mark.training
 def test_model_training(fitted_model):
     classifier = fitted_model.named_steps["classifier"]
 
@@ -70,6 +71,7 @@ def test_model_training(fitted_model):
     assert set(classifier.classes_) == {0, 1}
 
 
+@pytest.mark.training
 def test_model_predictions(fitted_model, sample_data):
     X, _ = sample_data
 
@@ -79,6 +81,7 @@ def test_model_predictions(fitted_model, sample_data):
     assert set(predictions).issubset({0, 1})
 
 
+@pytest.mark.training
 def test_prediction_probabilities(fitted_model, sample_data):
     X, _ = sample_data
 
@@ -94,6 +97,7 @@ def test_prediction_probabilities(fitted_model, sample_data):
     )
 
 
+@pytest.mark.training
 def test_unknown_category(fitted_model, sample_data):
     X, _ = sample_data
 
@@ -139,3 +143,13 @@ def test_evaluate_model(monkeypatch, sample_data):
         },
         "confusion_matrix.json",
     )
+
+
+@pytest.mark.training
+def test_overfit_small_dataset(fitted_model, sample_data):
+    """Check that the model can learn a small and simple dataset."""
+    X, y = sample_data
+
+    accuracy = fitted_model.score(X, y)
+
+    assert accuracy >= 0.90

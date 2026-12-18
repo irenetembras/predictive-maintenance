@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 import pytest
@@ -16,17 +15,8 @@ from sklearn.metrics import (
 
 from predictive_maintenance.features import FEATURES, TARGET
 
-MODEL_PATH = Path("models/random_forest.joblib")
 TEST_PATH = Path("data/processed/test.csv")
 REPORT_PATH = Path("reports/test_metrics.json")
-
-
-@pytest.fixture(scope="module")
-def trained_model():
-    """Load the trained model."""
-    assert MODEL_PATH.exists(), "Trained model not found"
-
-    return joblib.load(MODEL_PATH)
 
 
 @pytest.fixture(scope="module")

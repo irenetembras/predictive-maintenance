@@ -50,3 +50,7 @@ extend-select = ["I"]  # Add import sorting
 known-first-party = ["predictive_maintenance"]
 force-sort-within-sections = true
 
+[tool.pytest.ini_options]
+markers = [
+    "training: tests that involve model training",
+]
