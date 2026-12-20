@@ -1,10 +1,11 @@
 import asyncio
+import os
 
 from mcp import Client
 
 
 async def main():
-    async with Client("http://127.0.0.1:8000/mcp") as client:
+    async with Client(os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")) as client:
         tools = await client.list_tools()
 
         print("Available tools:")

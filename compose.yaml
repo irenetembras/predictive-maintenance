@@ -1,0 +1,32 @@
+services:
+  api:
+    image: predictive-maintenance:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: predictive-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  mcp:
+    image: predictive-maintenance:1.0
+    pull_policy: never
+    container_name: predictive-mcp
+    command:
+      - python
+      - -c
+      - "from predictive_maintenance.mcp_server import mcp; mcp.run(transport='streamable-http', host='0.0.0.0', port=8000)"
+    ports:
+      - "127.0.0.1:8001:8000"
+    restart: unless-stopped
