@@ -1,0 +1,24 @@
+# Exclude everything by default
+**
+
+# Project configuration
+!pyproject.toml
+!uv.lock
+!README.md
+!Dockerfile
+!.dockerignore
+
+# Application source code
+!predictive_maintenance/
+!predictive_maintenance/**
+
+# Trained model
+!models/
+!models/random_forest.joblib
+
+# Exclude generated files and secrets
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/client_secret*.json
+**/*credentials*.json

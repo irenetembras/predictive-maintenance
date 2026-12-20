@@ -1,0 +1,110 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  quality-and-build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.10"
+          python-version: "3.11.9"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check code quality
+        run: uv run --locked ruff check .
+
+      - name: Check code formatting
+        run: uv run --locked ruff format --check .
+
+      - name: Download DVC artifacts
+        env:
+          GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
+        run: |
+          uv run --locked dvc remote modify --local storage gdrive_use_service_account true
+          uv run --locked dvc pull -r storage
+
+      - name: Check DVC pipeline
+        run: uv run --locked dvc status
+
+      - name: Run automated tests
+        run: uv run --locked pytest -v
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker build -t predictive-maintenance:1.0 .
+
+      - name: Start Docker Compose services
+        run: docker compose up -d --no-build --wait --wait-timeout 120
+
+      - name: Test API health
+        run: |
+          curl --fail --retry 20 --retry-all-errors \
+            --retry-delay 2 --max-time 10 \
+            http://127.0.0.1:8000/health
+
+      - name: Test MCP service
+        env:
+          MCP_URL: http://127.0.0.1:8001/mcp
+        run: uv run --locked python scripts/test_mcp_http.py
+
+      - name: Publish Docker image
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          IMAGE="ghcr.io/irenetembras/predictive-maintenance"
+
+          docker tag predictive-maintenance:1.0 "$IMAGE:$GITHUB_SHA"
+          docker tag predictive-maintenance:1.0 "$IMAGE:latest"
+
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+          docker logout ghcr.io
+
+      - name: Deploy to Render
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --silent --show-error \
+            --output /dev/null \
+            --get \
+            --data-urlencode "imgURL=ghcr.io/irenetembras/predictive-maintenance:$GITHUB_SHA" \
+            "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Show container logs
+        if: always()
+        run: docker compose logs --tail=100
+
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down
