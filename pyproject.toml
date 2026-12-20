@@ -30,6 +30,7 @@ dependencies = [
     "numpy",
     "pandas",
     "pip",
+    "prometheus-client==0.26.0",
     "pydantic>=2.14.4",
     "pytest",
     "python-dotenv",

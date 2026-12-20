@@ -1,0 +1,86 @@
+{
+  "baseline": {
+    "scenario": "Baseline",
+    "drift_detected": false,
+    "features": {
+      "Type": {
+        "drift_score": 0.0,
+        "method": "Cramer's V",
+        "threshold": 0.2,
+        "drift": false
+      },
+      "Air temperature": {
+        "drift_score": 0.022904761904761872,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Process temperature": {
+        "drift_score": 0.022285714285714298,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Rotational speed": {
+        "drift_score": 0.02114285714285713,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Torque": {
+        "drift_score": 0.025857142857142856,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Tool wear": {
+        "drift_score": 0.019190476190476174,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      }
+    }
+  },
+  "simulated_drift": {
+    "scenario": "Simulated drift",
+    "drift_detected": true,
+    "features": {
+      "Type": {
+        "drift_score": 0.0,
+        "method": "Cramer's V",
+        "threshold": 0.2,
+        "drift": false
+      },
+      "Air temperature": {
+        "drift_score": 0.4994285714285714,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": true
+      },
+      "Process temperature": {
+        "drift_score": 0.022285714285714298,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Rotational speed": {
+        "drift_score": 0.02114285714285713,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      },
+      "Torque": {
+        "drift_score": 0.3631904761904762,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": true
+      },
+      "Tool wear": {
+        "drift_score": 0.019190476190476174,
+        "method": "Kolmogorov-Smirnov",
+        "threshold": 0.1,
+        "drift": false
+      }
+    }
+  }
+}
