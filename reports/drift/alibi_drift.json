@@ -1,0 +1,81 @@
+{
+  "reference_samples": 7000,
+  "significance_level": 0.05,
+  "correction": "bonferroni",
+  "baseline": {
+    "scenario": "Baseline",
+    "samples": 1500,
+    "drift_detected": false,
+    "threshold": 0.008333333333333333,
+    "features": {
+      "Type": {
+        "p_value": 0.9425979256629944,
+        "distance": 0.1182308942079544,
+        "drift": false
+      },
+      "Air temperature": {
+        "p_value": 0.5285637378692627,
+        "distance": 0.022904761135578156,
+        "drift": false
+      },
+      "Process temperature": {
+        "p_value": 0.5640031099319458,
+        "distance": 0.022285714745521545,
+        "drift": false
+      },
+      "Rotational speed": {
+        "p_value": 0.631044328212738,
+        "distance": 0.021142857149243355,
+        "drift": false
+      },
+      "Torque": {
+        "p_value": 0.37449929118156433,
+        "distance": 0.025857143104076385,
+        "drift": false
+      },
+      "Tool wear": {
+        "p_value": 0.7457286715507507,
+        "distance": 0.019190475344657898,
+        "drift": false
+      }
+    }
+  },
+  "simulated_drift": {
+    "scenario": "Simulated drift",
+    "samples": 1500,
+    "drift_detected": true,
+    "threshold": 0.008333333333333333,
+    "features": {
+      "Type": {
+        "p_value": 0.9425979256629944,
+        "distance": 0.1182308942079544,
+        "drift": false
+      },
+      "Air temperature": {
+        "p_value": 0.0,
+        "distance": 0.49942857027053833,
+        "drift": true
+      },
+      "Process temperature": {
+        "p_value": 0.5640031099319458,
+        "distance": 0.022285714745521545,
+        "drift": false
+      },
+      "Rotational speed": {
+        "p_value": 0.631044328212738,
+        "distance": 0.021142857149243355,
+        "drift": false
+      },
+      "Torque": {
+        "p_value": 0.0,
+        "distance": 0.3631904721260071,
+        "drift": true
+      },
+      "Tool wear": {
+        "p_value": 0.7457286715507507,
+        "distance": 0.019190475344657898,
+        "drift": false
+      }
+    }
+  }
+}
