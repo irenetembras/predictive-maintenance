@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   quality-and-build:
@@ -71,6 +72,23 @@ jobs:
         env:
           MCP_URL: http://127.0.0.1:8001/mcp
         run: uv run --locked python scripts/test_mcp_http.py
+
+      - name: Publish Docker image
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          IMAGE="ghcr.io/irenetembras/predictive-maintenance"
+
+          docker tag predictive-maintenance:1.0 "$IMAGE:$GITHUB_SHA"
+          docker tag predictive-maintenance:1.0 "$IMAGE:latest"
+
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+          docker logout ghcr.io
 
       - name: Show container logs
         if: always()
