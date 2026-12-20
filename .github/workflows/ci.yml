@@ -59,11 +59,11 @@ jobs:
         run: docker build -t predictive-maintenance:1.0 .
 
       - name: Start Docker Compose services
-        run: docker compose up -d --no-build
+        run: docker compose up -d --no-build --wait --wait-timeout 120
 
       - name: Test API health
         run: |
-          curl --fail --retry 20 --retry-connrefused \
+          curl --fail --retry 20 --retry-all-errors \
             --retry-delay 2 --max-time 10 \
             http://127.0.0.1:8000/health
 
